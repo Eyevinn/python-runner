@@ -109,7 +109,10 @@ else
   pass "no npx and no @latest in entrypoint/Dockerfile"
 fi
 for df in Dockerfile*; do
-  grep -q 'npm install --global.*"@osaas/cli@${OSAAS_CLI_VERSION}"' "$df" && pass "$df installs the CLI from OSAAS_CLI_VERSION" || fail "$df does not install the CLI from OSAAS_CLI_VERSION"
+  grep -q 'npm install --global --prefix /usr/local.*"@osaas/cli@${OSAAS_CLI_VERSION}"' "$df" && pass "$df installs the CLI from OSAAS_CLI_VERSION" || fail "$df does not install the CLI from OSAAS_CLI_VERSION"
+  df_path=$(sed -n 's#.*test -x \(/[^ ]*\).*#\1#p' "$df" | head -1)
+  ep_path=$(grep -o '/[^ ]*/bin/osc ' "$ENTRYPOINT" | head -1 | tr -d ' ')
+  [ -n "$df_path" ] && [ "$df_path" = "$ep_path" ] && pass "$df test -x path matches entrypoint osc path ($df_path)" || fail "$df test -x path ($df_path) != entrypoint osc path ($ep_path)"
   [ "$(grep -c '^ENV OSAAS_CLI_VERSION=' "$df")" = "1" ] && pass "$df pins the version once" || fail "$df must pin the version exactly once"
 done
 
