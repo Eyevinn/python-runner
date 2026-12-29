@@ -118,6 +118,12 @@ docker run --rm \
   gunicorn -w 4 -b 0.0.0.0:8080 main:app
 ```
 
+## Shutdown with High Availability
+
+On Liivo Cloud My Apps with High Availability on, a pod that is removed or replaced keeps serving for about 5 seconds before your app receives SIGTERM, so that traffic can move away from it first. Your app then has 30 seconds to shut down. This applies to every start method above.
+
+The delay is a setting on the platform's pods, so you get no delay with `docker run` or without High Availability. An app that already had High Availability on gets the setting at its next restart, rebuild or resume. Requests can still fail briefly at the moment High Availability is switched on.
+
 ## Building
 
 ```bash
